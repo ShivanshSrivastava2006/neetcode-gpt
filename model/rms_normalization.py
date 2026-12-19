@@ -1,19 +1,12 @@
-import numpy as np
-from typing import List
 import torch
+from typing import List
 
 class Solution:
     def rms_norm(self, x: List[float], gamma: List[float], eps: float) -> List[float]:
-        # Implement RMS Normalization (similar to LayerNorm but without mean centering or beta)
-        # Normalize x, then scale by gamma
-        # Return result rounded to 4 decimal places as a list
-        x_tensor = torch.tensor(x)
-        eps = 1e-5
+        x_t = torch.tensor(x, dtype=torch.float64)
+        gamma_t = torch.tensor(gamma, dtype=torch.float64)
         
-        mean = torch.mean(x_tensor * x_tensor, dim=0)
-        rms = torch.sqrt(mean + eps)
-        x_tensor /= rms
-        x_hat_1 = x_tensor.numpy()
+        rms_inv = torch.rsqrt(torch.mean(x_t.square()) + eps)
+        out = x_t * rms_inv * gamma_t
         
-        out = gamma * x_hat_1
-        return np.round(out, 4) 
+        return torch.round(out, decimals=4).tolist()
